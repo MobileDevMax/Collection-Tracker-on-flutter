@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CollectionApp());
+
+class CollectionApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Collection Tracker',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: MainPage(),
+    );
+  }
+}
+
+class MainPage extends StatefulWidget {
+  @override
+  _MainPageState createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  int selectedIndex = 0;
+
+  final List<String> collectionTypes = ['Coins', 'Stamps', 'Figures'];
+
+  final List<List<String>> collections = [
+    [], // Coins
+    [], // Stamps
+    [], // Figures
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  void _addItem(String item) {
+    setState(() {
+      collections[selectedIndex].add(item);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Collection Tracker'),
+      ),
+      body: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(collectionTypes.length, (index) {
+              return ElevatedButton(
+                onPressed: () => _onItemTapped(index),
+                child: Text(collectionTypes[index]),
+                style: ElevatedButton.styleFrom(
+                  primary: selectedIndex == index ? Colors.blue : Colors.grey,
+                ),
+              );
+            }),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: collections[selectedIndex].length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  title: Text(collections[selectedIndex][index]),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showDialog(
+            context: context,
+            builder: (context) => AddItemDialog(
+              onAdd: _addItem,
+            ),
+          );
+        },
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class AddItemDialog extends StatefulWidget {
+  final Function(String) onAdd;
+
+  AddItemDialog({required this.onAdd});
+
+  @override
+  _AddItemDialogState createState() => _AddItemDialogState();
+}
+
+class _AddItemDialogState extends State<AddItemDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Add New Item'),
+      content: TextField(
+        controller: _controller,
+        decoration: InputDecoration(hintText: 'Item Name'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            if (_controller.text.isNotEmpty) {
+              widget.onAdd(_controller.text);
+              Navigator.of(context).pop();
+            }
+          },
+          child: Text('Add'),
+        ),
+      ],
+    );
+  }
+}
